@@ -2,6 +2,11 @@
 
 A lightweight, cross-platform (Windows / macOS / Linux) desktop clock application inspired by **GNOME Clocks**, built with **Tauri v2** and **Svelte 5 (Runes)**.
 
+<img width="714" height="542" alt="image" src="https://github.com/user-attachments/assets/f587a4c2-91bc-400e-8e20-ec9834e77de8" />
+
+
+
+
 ## Features
 
 - ⏱️ **Stopwatch** — high-precision, backend-driven (Rust monotonic clock) ✅
