@@ -1,0 +1,84 @@
+/*
+ * Global styles and GNOME/Adwaita-inspired design tokens.
+ * The active theme is set as `data-theme="light|dark"` on <html> by the
+ * theme store (src/lib/stores/theme.svelte.ts). The OS preference is used
+ * as the default on first run; the user's choice is persisted after that.
+ */
+
+:root {
+  /* Light theme (Adwaita-like palette) */
+  --window-bg: #fafafa;
+  --headerbar-bg: #ffffff;
+  --fg-color: #241f31;
+  --dim-color: #77767b;
+  --border-color: #e0e0e0;
+
+  --tab-bg: #eaeaea;
+  --tab-hover-bg: #dedede;
+  --tab-active-bg: #ffffff;
+
+  --button-bg: #e6e6e6;
+  --button-hover-bg: #d9d9d9;
+
+  --accent-color: #3584e4;
+  --accent-hover: #2a76d6;
+  --destructive-color: #e01b24;
+  --destructive-hover: #c81820;
+
+  /* 1px inner outline that defines the rounded window edge. */
+  --window-outline: rgb(0 0 0 / 12%);
+
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  /* Dark theme (Adwaita-dark-like palette) */
+  --window-bg: #242424;
+  --headerbar-bg: #2e2e2e;
+  --fg-color: #ffffff;
+  --dim-color: #9a9996;
+  --border-color: #1b1b1b;
+
+  --tab-bg: #383838;
+  --tab-hover-bg: #424242;
+  --tab-active-bg: #565656;
+
+  --button-bg: #3a3a3a;
+  --button-hover-bg: #454545;
+
+  --accent-color: #3584e4;
+  --accent-hover: #4a90e9;
+  --destructive-color: #c01c28;
+  --destructive-hover: #d32833;
+
+  --window-outline: rgb(255 255 255 / 10%);
+
+  color-scheme: dark;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  font-family:
+    "Cantarell",
+    -apple-system,
+    "Segoe UI",
+    system-ui,
+    sans-serif;
+  /* The window is transparent (tauri.conf.json); the visible background
+     is painted by the rounded `.app` container in App.svelte. */
+  background: transparent;
+  color: var(--fg-color);
+  -webkit-font-smoothing: antialiased;
+  /* Desktop app feel: no rubber-band scrolling or text cursor flicker. */
+  overscroll-behavior: none;
+}
