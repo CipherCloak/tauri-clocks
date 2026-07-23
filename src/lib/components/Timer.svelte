@@ -28,6 +28,28 @@
     seconds = pad(toUnit(seconds, 59));
   }
 
+  /** Increments/decrements a picker field, wrapping around its range. */
+  function step(unit: "hours" | "minutes" | "seconds", delta: number): void {
+    const max = unit === "hours" ? 99 : 59;
+    const apply = (value: string): string =>
+      pad((toUnit(value, max) + delta + max + 1) % (max + 1));
+    if (unit === "hours") hours = apply(hours);
+    else if (unit === "minutes") minutes = apply(minutes);
+    else seconds = apply(seconds);
+  }
+
+  /** Quick Start presets: clicking one starts the countdown immediately. */
+  const PRESETS = [
+    { label: "1 m", ms: 1 * 60_000 },
+    { label: "2 m", ms: 2 * 60_000 },
+    { label: "3 m", ms: 3 * 60_000 },
+    { label: "4 m", ms: 4 * 60_000 },
+    { label: "15 m", ms: 15 * 60_000 },
+    { label: "30 m", ms: 30 * 60_000 },
+    { label: "45 m", ms: 45 * 60_000 },
+    { label: "1 h", ms: 60 * 60_000 },
+  ] as const;
+
   // Subscribe to backend events while this view is mounted.
   $effect(() => {
     let unlisten: UnlistenFn | undefined;
@@ -76,44 +98,65 @@
 
 <section class="timer">
   {#if timer.idle}
-    <!-- Duration picker -->
-    <div class="picker" aria-label="Timer duration">
-      <label class="field">
-        <input
-          type="text"
-          inputmode="numeric"
-          maxlength="2"
-          bind:value={hours}
-          onchange={normalizePicker}
-          onfocus={(event) => event.currentTarget.select()}
-        />
-        <span>h</span>
-      </label>
-      <span class="colon">:</span>
-      <label class="field">
-        <input
-          type="text"
-          inputmode="numeric"
-          maxlength="2"
-          bind:value={minutes}
-          onchange={normalizePicker}
-          onfocus={(event) => event.currentTarget.select()}
-        />
-        <span>m</span>
-      </label>
-      <span class="colon">:</span>
-      <label class="field">
-        <input
-          type="text"
-          inputmode="numeric"
-          maxlength="2"
-          bind:value={seconds}
-          onchange={normalizePicker}
-          onfocus={(event) => event.currentTarget.select()}
-        />
-        <span>s</span>
-      </label>
-    </div>
+    <!-- Quick Start presets -->
+    <section class="group">
+      <h3>Quick Start</h3>
+      <div class="presets">
+        {#each PRESETS as preset (preset.label)}
+          <button class="preset" onclick={() => timer.start(preset.ms)}>
+            {preset.label}
+          </button>
+        {/each}
+      </div>
+    </section>
+
+    <!-- Duration picker with +/- steppers -->
+    <section class="group">
+      <h3>Set Timer</h3>
+      <div class="picker" aria-label="Timer duration">
+        <div class="unit">
+          <button class="step" aria-label="Increase hours" onclick={() => step("hours", 1)}>+</button>
+          <input
+            type="text"
+            inputmode="numeric"
+            maxlength="2"
+            aria-label="Hours"
+            bind:value={hours}
+            onchange={normalizePicker}
+            onfocus={(event) => event.currentTarget.select()}
+          />
+          <button class="step" aria-label="Decrease hours" onclick={() => step("hours", -1)}>&minus;</button>
+        </div>
+        <span class="colon">:</span>
+        <div class="unit">
+          <button class="step" aria-label="Increase minutes" onclick={() => step("minutes", 1)}>+</button>
+          <input
+            type="text"
+            inputmode="numeric"
+            maxlength="2"
+            aria-label="Minutes"
+            bind:value={minutes}
+            onchange={normalizePicker}
+            onfocus={(event) => event.currentTarget.select()}
+          />
+          <button class="step" aria-label="Decrease minutes" onclick={() => step("minutes", -1)}>&minus;</button>
+        </div>
+        <span class="colon">:</span>
+        <div class="unit">
+          <button class="step" aria-label="Increase seconds" onclick={() => step("seconds", 1)}>+</button>
+          <input
+            type="text"
+            inputmode="numeric"
+            maxlength="2"
+            aria-label="Seconds"
+            bind:value={seconds}
+            onchange={normalizePicker}
+            onfocus={(event) => event.currentTarget.select()}
+          />
+          <button class="step" aria-label="Decrease seconds" onclick={() => step("seconds", -1)}>&minus;</button>
+        </div>
+      </div>
+    </section>
 
     <div class="controls">
       <ControlButton
@@ -176,44 +219,102 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: clamp(24px, 6vh, 48px);
+    gap: clamp(20px, 5vh, 40px);
     padding: 24px;
   }
 
-  /* ── Duration picker ── */
+  /* ── Section groups (Quick Start / Set Timer) ── */
+  .group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .group h3 {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--fg-color);
+  }
+
+  /* ── Quick Start presets ── */
+  .presets {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  .preset {
+    border: none;
+    border-radius: 10px;
+    background: var(--button-bg);
+    color: var(--fg-color);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    padding: 10px 18px;
+    cursor: pointer;
+    transition: background 120ms ease;
+  }
+
+  .preset:hover {
+    background: var(--button-hover-bg);
+  }
+
+  /* ── Duration picker with steppers ── */
   .picker {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
   }
 
-  .field {
+  .unit {
     display: flex;
-    align-items: baseline;
+    flex-direction: column;
     gap: 6px;
+    width: clamp(72px, 18vw, 104px);
   }
 
-  .field input {
-    width: 2.4ch;
+  .step {
     border: none;
-    border-bottom: 2px solid var(--border-color);
-    background: transparent;
+    border-radius: 10px;
+    background: var(--button-bg);
     color: var(--fg-color);
-    font-size: clamp(2.5rem, 10vw, 4rem);
+    font-size: 1.1rem;
+    font-weight: 600;
+    line-height: 1;
+    padding: 9px 0;
+    cursor: pointer;
+    transition: background 120ms ease;
+  }
+
+  .step:hover {
+    background: var(--button-hover-bg);
+  }
+
+  .unit input {
+    width: 100%;
+    border: none;
+    border-radius: 10px;
+    background: var(--tab-bg);
+    color: var(--fg-color);
+    font-size: clamp(2rem, 8vw, 3rem);
     font-weight: 300;
     font-variant-numeric: tabular-nums;
     text-align: center;
+    padding: 6px 0;
     outline: none;
   }
 
-  .field input:focus {
-    border-bottom-color: var(--accent-color);
+  .unit input:focus {
+    outline: 2px solid var(--accent-color);
+    outline-offset: -2px;
   }
 
-  .field span,
   .colon {
     color: var(--dim-color);
-    font-size: 1.2rem;
+    font-size: 1.6rem;
+    font-weight: 600;
   }
 
   /* ── Countdown ring ── */
